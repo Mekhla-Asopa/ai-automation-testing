@@ -1,0 +1,50 @@
+
+[
+  {
+    "id": "LOGIN_001",
+    "description": "Login with valid credentials",
+    "username": "standard_user",
+    "password": "secret_sauce",
+    "expectedResult": "success"
+  },
+  {
+    "id": "LOGIN_002",
+    "description": "Login with invalid credentials",
+    "username": "invalid_user",
+    "password": "invalid_password",
+    "expectedResult": "failure",
+    "expectedError": "Username and password do not match"
+  },
+  {
+    "id": "LOGIN_003",
+    "description": "Login with locked user",
+    "username": "locked_out_user",
+    "password": "secret_sauce",
+    "expectedResult": "failure",
+    "expectedError": "Sorry, this user has been locked out"
+  },
+  {
+    "id": "LOGIN_004",
+    "description": "Login without username",
+    "username": "",
+    "password": "secret_sauce",
+    "expectedResult": "failure",
+    "expectedError": "Username is required"
+  },
+  {
+    "id": "LOGIN_005",
+    "description": "Login without password",
+    "username": "standard_user",
+    "password": "",
+    "expectedResult": "failure",
+    "expectedError": "Password is required"
+  },
+  {
+    "id": "LOGIN_006",
+    "description": "Login with empty credentials",
+    "username": "",
+    "password": "",
+    "expectedResult": "failure",
+    "expectedError": "Username is required"
+  }
+]
