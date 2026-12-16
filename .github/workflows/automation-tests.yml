@@ -4,9 +4,27 @@ name: Automation Tests
 on:
   push:
     branches: [main]
+
   pull_request:
     branches: [main]
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - labeled
+      - unlabeled
+
   workflow_dispatch:
+    inputs:
+      framework:
+        description: Select automation framework
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - cypress
+          - playwright
 
 permissions:
   contents: read
@@ -14,17 +32,26 @@ permissions:
 jobs:
   cypress:
     name: Cypress Tests
+
+    if: |
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' &&
+        (inputs.framework == 'all' ||
+         inputs.framework == 'cypress')) ||
+      (github.event_name == 'pull_request' &&
+        (contains(github.event.pull_request.labels.*.name, 'run-all') ||
+         contains(github.event.pull_request.labels.*.name, 'run-cypress') ||
+         !contains(github.event.pull_request.labels.*.name, 'run-playwright')))
+
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -38,22 +65,31 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cypress-screenshots
-          path: cypress/screenshots/
-          if-no-files-found: ignore
+          path: cypress/screenshots
+          retention-days: 7
 
   playwright:
     name: Playwright Tests
+
+    if: |
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' &&
+        (inputs.framework == 'all' ||
+         inputs.framework == 'playwright')) ||
+      (github.event_name == 'pull_request' &&
+        (contains(github.event.pull_request.labels.*.name, 'run-all') ||
+         contains(github.event.pull_request.labels.*.name, 'run-playwright') ||
+         !contains(github.event.pull_request.labels.*.name, 'run-cypress')))
+
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
